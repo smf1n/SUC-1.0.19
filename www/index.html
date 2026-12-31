@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <title>SUC — Samsung Update Camera</title>
+
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/camera.css">
+</head>
+<body>
+
+<div id="app" class="suc-root">
+
+  <!-- ============================================================
+       VIEWFINDER
+       ============================================================ -->
+  <div class="suc-viewfinder" id="viewfinder">
+    <video id="cameraVideo" class="suc-video" autoplay playsinline muted></video>
+    <div class="suc-video-overlay" id="videoOverlay"></div>
+    <div class="suc-grid" id="compositionGrid">
+      <div class="suc-grid-line suc-grid-v1"></div>
+      <div class="suc-grid-line suc-grid-v2"></div>
+      <div class="suc-grid-line suc-grid-h1"></div>
+      <div class="suc-grid-line suc-grid-h2"></div>
+    </div>
+    <div class="suc-focus" id="focusRing"></div>
+    <div class="suc-level" id="levelIndicator"></div>
+    <div class="suc-ai-badge" id="aiBadge">
+      <span class="suc-ai-dot"></span>
+      <span id="aiBadgeText">AI · 12 MP</span>
+    </div>
+    <div class="suc-recording" id="recordingIndicator">
+      <span class="suc-rec-dot"></span>
+      <span id="recordingTime">00:00</span>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TOP BAR
+       ============================================================ -->
+  <header class="suc-topbar" id="topbar">
+    <button class="suc-top-btn" id="flashBtn" aria-label="Вспышка">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+      <span class="suc-top-btn-label" id="flashLabel">Авто</span>
+    </button>
+
+    <button class="suc-top-btn" id="resolutionBtn" aria-label="Разрешение">
+      <span class="suc-top-btn-text" id="resolutionLabel">12 MP</span>
+    </button>
+
+    <button class="suc-top-btn" id="formatBtn" aria-label="Формат">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="14" rx="2"/>
+        <line x1="8" y1="5" x2="8" y2="19"/>
+        <line x1="16" y1="5" x2="16" y2="19"/>
+      </svg>
+      <span class="suc-top-btn-label" id="formatLabel">4:3</span>
+    </button>
+
+    <button class="suc-top-btn" id="aiZoomBtn" aria-label="AI Zoom">
+      <span class="suc-top-btn-text">AI</span>
+    </button>
+
+    <button class="suc-top-btn" id="moreBtn" aria-label="Настройки">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="5" r="1.5"/>
+        <circle cx="12" cy="12" r="1.5"/>
+        <circle cx="12" cy="19" r="1.5"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ============================================================
+       ZOOM RAIL (по модулям)
+       ============================================================ -->
+  <div class="suc-zoom-rail" id="zoomRail" aria-label="Зум"></div>
+
+  <!-- ============================================================
+       AI ZOOM OVERLAY
+       ============================================================ -->
+  <div class="suc-aizoom-overlay" id="aiZoomOverlay">
+    <div class="suc-aizoom-header">
+      <span class="suc-aizoom-title">AI ZOOM</span>
+      <button class="suc-aizoom-close" id="aiZoomClose">✕</button>
+    </div>
+    <div class="suc-aizoom-stage">
+      <div class="suc-aizoom-preview" id="aiZoomPreview"></div>
+      <div class="suc-aizoom-reticle">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <input class="suc-aizoom-slider" id="aiZoomSlider" type="range" min="100" max="200" value="100" step="1">
+    <div class="suc-aizoom-readout">
+      <span id="aiZoomReadout">100x</span>
+      <span class="suc-aizoom-hint">AI upscale + sharpening</span>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       BOTTOM BAR
+       ============================================================ -->
+  <footer class="suc-bottombar" id="bottombar">
+
+    <button class="suc-thumb" id="thumbBtn" aria-label="Последний снимок">
+      <img id="lastPhoto" alt="">
+    </button>
+
+    <button class="suc-shutter" id="shutterBtn" aria-label="Затвор">
+      <span class="suc-shutter-inner"></span>
+    </button>
+
+    <button class="suc-switch-camera" id="switchCameraBtn" aria-label="Переключить камеру">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"/>
+        <polyline points="1 20 1 14 7 14"/>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+      </svg>
+    </button>
+
+  </footer>
+
+  <!-- ============================================================
+       MODE STRIP (раскрывающаяся)
+       ============================================================ -->
+  <div class="suc-mode-strip" id="modeStrip">
+    <button class="suc-mode-btn" data-mode="photo">Фото</button>
+    <button class="suc-mode-btn" data-mode="night">Ночь</button>
+    <button class="suc-mode-btn" data-mode="portrait">Портрет</button>
+    <button class="suc-mode-btn" data-mode="panorama">Панорама</button>
+    <button class="suc-mode-btn" data-mode="pro">Профи</button>
+  </div>
+
+  <button class="suc-mode-toggle" id="modeToggle">
+    <span id="modeToggleLabel">Фото</span>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
+  </button>
+
+  <!-- ============================================================
+       PANELS (settings / pro)
+       ============================================================ -->
+  <div class="suc-panel suc-panel-pro" id="proPanel">
+    <div class="suc-panel-header">
+      <span class="suc-panel-title">Профи</span>
+      <button class="suc-panel-close" data-close-panel="pro">✕</button>
+    </div>
+    <div class="suc-panel-body">
+      <label class="suc-slider-label">ISO <span id="proIsoVal">100</span></label>
+      <input type="range" id="proIso" min="50" max="3200" step="50" value="100" class="suc-slider">
+
+      <label class="suc-slider-label">Выдержка <span id="proShutterVal">1/60</span></label>
+      <input type="range" id="proShutter" min="0" max="10" step="1" value="4" class="suc-slider">
+
+      <label class="suc-slider-label">ББ <span id="proWbVal">Авто</span></label>
+      <input type="range" id="proWb" min="0" max="4" step="1" value="0" class="suc-slider">
+    </div>
+  </div>
+
+  <div class="suc-panel suc-panel-more" id="morePanel">
+    <div class="suc-panel-header">
+      <span class="suc-panel-title">Настройки</span>
+      <button class="suc-panel-close" data-close-panel="more">✕</button>
+    </div>
+    <div class="suc-panel-body">
+      <div class="suc-toggle-row">
+        <span>Сетка 3×3</span>
+        <button class="suc-switch on" id="gridToggle"></button>
+      </div>
+      <div class="suc-toggle-row">
+        <span>Уровень</span>
+        <button class="suc-switch on" id="levelToggle"></button>
+      </div>
+      <div class="suc-toggle-row">
+        <span>AI-подсказки</span>
+        <button class="suc-switch on" id="aiHintToggle"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TOAST + FLASH
+       ============================================================ -->
+  <div class="suc-toast" id="toast"></div>
+  <div class="suc-screen-flash" id="screenFlash"></div>
+
+  <!-- Модалка последнего снимка -->
+  <div class="suc-photo-modal" id="photoModal">
+    <div class="suc-photo-modal-inner">
+      <button class="suc-photo-close" id="photoClose">✕</button>
+      <img id="photoFull" alt="">
+      <div class="suc-photo-info" id="photoInfo"></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
